@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backgammon · Jorge vs. Julie</title>
+
+  <!-- Google Fonts: Newsreader (Editorial Serif) & Plus Jakarta Sans (Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F8F6F1',
+            card: '#FFFFFF',
+            hairline: '#E6E1D6',
+            ink: '#1F1D1A',
+            muted: '#6E685F',
+            es: {
+              DEFAULT: '#B83227',
+              dark: '#96261D',
+              soft: '#FBF1F0',
+              border: '#ECCBC8',
+              gold: '#C8963E',
+            },
+            fr: {
+              DEFAULT: '#1D3B72',
+              dark: '#142A54',
+              soft: '#F0F4FA',
+              border: '#C6D4EA',
+              slate: '#5A76A8',
+            }
+          },
+          fontFamily: {
+            serif: ['"Newsreader"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            editorial: '0 2px 12px -2px rgba(31, 29, 26, 0.04), 0 1px 3px 0 rgba(31, 29, 26, 0.03)',
+            elevated: '0 10px 30px -8px rgba(31, 29, 26, 0.08), 0 2px 6px -1px rgba(31, 29, 26, 0.03)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8F6F1;
+      color: #1F1D1A;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle Backgammon Points Pattern */
+    .bg-points-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg width='48' height='14' viewBox='0 0 48 14' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolygon points='0,0 12,14 24,0' fill='%23B83227' fill-opacity='0.14'/%3E%3Cpolygon points='24,0 36,14 48,0' fill='%231D3B72' fill-opacity='0.14'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-position: top center;
+    }
+
+    /* Score Pop Animation */
+    @keyframes scorePop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    .animate-score-pop {
+      animation: scorePop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Floating Celebration Particle */
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translateY(8px) scale(0.7) rotate(0deg); }
+      20% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-48px) scale(1.1) rotate(25deg); }
+    }
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      animation: floatUpFade 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Smooth custom scrollbar for history if needed */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #DCD6C9;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-es-soft selection:text-es">
+
+  <!-- Subtle Backgammon Triangle Accent Strip at Top -->
+  <div class="w-full h-3.5 bg-points-pattern border-b border-hairline/60"></div>
+
+  <!-- Main Container -->
+  <div class="w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 flex flex-col gap-6 sm:gap-7">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+          <span>España</span>
+          <span class="text-hairline">•</span>
+          <span>Backgammon</span>
+          <span class="text-hairline">•</span>
+          <span>Francia</span>
+        </div>
+        <h1 class="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-ink mt-0.5">
+          Jorge <span class="italic font-normal text-muted text-2xl sm:text-3xl px-0.5">vs.</span> Julie
+        </h1>
+      </div>
+
+      <!-- Settings / Export Button -->
+      <button id="btnOpenSettings" type="button" aria-label="Ajustes y exportar"
+        class="p-2.5 rounded-xl bg-card border border-hairline text-muted hover:text-ink hover:border-ink/20 shadow-editorial transition-all active:scale-95 flex items-center gap-2 text-sm font-medium">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="hidden sm:inline">Datos</span>
+      </button>
+    </header>
+
+    <!-- Mode Switcher Tabs -->
+    <nav class="flex items-center justify-between flex-wrap gap-3">
+      <div class="inline-flex p-1 rounded-xl bg-hairline/55 border border-hairline w-full sm:w-auto">
+        <button id="tabGlobal" type="button"
+          class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all">
+          Histórico global
+        </button>
+        <button id="tabMatch" type="button"
+          class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-1.5">
+          <span>Match</span>
+          <span id="tabMatchTargetBadge" class="text-xs px-1.5 py-0.5 rounded-md bg-paper text-muted font-semibold">a 5 pts</span>
+        </button>
+      </div>
+
+      <!-- Match Controls (visible only in Match mode) -->
+      <div id="matchTargetControls" class="hidden items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+        <span class="text-xs font-medium text-muted">Meta:</span>
+        <div class="inline-flex items-center gap-1 bg-card border border-hairline rounded-lg p-0.5">
+          <button type="button" data-target="3" class="match-target-btn px-2.5 py-1 text-xs font-semibold rounded-md transition-colors">3</button>
+          <button type="button" data-target="5" class="match-target-btn px-2.5 py-1 text-xs font-semibold rounded-md transition-colors">5</button>
+          <button type="button" data-target="7" class="match-target-btn px-2.5 py-1 text-xs font-semibold rounded-md transition-colors">7</button>
+          <button type="button" data-target="11" class="match-target-btn px-2.5 py-1 text-xs font-semibold rounded-md transition-colors">11</button>
+        </div>
+        <button id="btnResetMatch" type="button" title="Reiniciar match actual"
+          class="px-2.5 py-1.5 text-xs font-medium text-muted hover:text-ink bg-card border border-hairline rounded-lg transition-colors">
+          Reiniciar
+        </button>
+      </div>
+    </nav>
+
+    <!-- Crawford Rule / Match Completed Banner (Dynamic) -->
+    <div id="matchStatusBanner" class="hidden rounded-2xl px-4 py-3 border text-sm flex items-center justify-between gap-3 transition-all">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Main Scoreboard Section -->
+    <section aria-label="Marcador principal" class="flex flex-col gap-3.5">
+      <div class="grid grid-cols-2 gap-3 sm:gap-5">
+
+        <!-- Jorge Card (España) -->
+        <article id="cardJorge" class="relative overflow-hidden bg-card rounded-2xl border border-hairline shadow-editorial p-4 sm:p-6 flex flex-col justify-between transition-all">
+          <!-- Top Accent Bar -->
+          <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-es via-es to-es-gold"></div>
+
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-lg sm:text-xl leading-none" role="img" aria-label="España">🇪🇸</span>
+                <h2 class="font-serif text-xl sm:text-2xl font-medium text-ink leading-tight">Jorge</h2>
+              </div>
+              <p class="text-[11px] sm:text-xs font-medium text-es/80 uppercase tracking-wider mt-0.5">España</p>
+            </div>
+            <!-- Streak Badge -->
+            <span id="streakJorge" class="hidden items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-es-soft text-es border border-es-border">
+              🔥 <span id="streakJorgeCount">2</span>
+            </span>
+          </div>
+
+          <!-- Primary Score Number -->
+          <div class="my-4 sm:my-5">
+            <div class="flex items-baseline gap-1.5">
+              <span id="scoreJorge" class="font-serif text-5xl sm:text-6xl font-medium text-ink tabular-nums tracking-tight leading-none">0</span>
+              <span id="scoreJorgeUnit" class="text-xs sm:text-sm font-medium text-muted">pts</span>
+            </div>
+            <!-- Match Progress Bar (visible in Match mode) -->
+            <div id="matchProgressWrapJorge" class="hidden mt-3">
+              <div class="h-1.5 w-full bg-paper rounded-full overflow-hidden border border-hairline/60">
+                <div id="matchProgressJorge" class="h-full bg-es rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Secondary Stat Footer -->
+          <div class="pt-3 border-t border-hairline/70 flex items-center justify-between text-xs text-muted">
+            <span id="subStatLabelJorge">Partidas ganadas</span>
+            <span id="subStatValueJorge" class="font-semibold text-ink tabular-nums">0</span>
+          </div>
+        </article>
+
+        <!-- Julie Card (Francia) -->
+        <article id="cardJulie" class="relative overflow-hidden bg-card rounded-2xl border border-hairline shadow-editorial p-4 sm:p-6 flex flex-col justify-between transition-all">
+          <!-- Top Accent Bar -->
+          <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-fr-slate via-fr to-fr"></div>
+
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-lg sm:text-xl leading-none" role="img" aria-label="Francia">🇫🇷</span>
+                <h2 class="font-serif text-xl sm:text-2xl font-medium text-ink leading-tight">Julie</h2>
+              </div>
+              <p class="text-[11px] sm:text-xs font-medium text-fr/80 uppercase tracking-wider mt-0.5">Francia</p>
+            </div>
+            <!-- Streak Badge -->
+            <span id="streakJulie" class="hidden items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-fr-soft text-fr border border-fr-border">
+              🔥 <span id="streakJulieCount">2</span>
+            </span>
+          </div>
+
+          <!-- Primary Score Number -->
+          <div class="my-4 sm:my-5">
+            <div class="flex items-baseline gap-1.5">
+              <span id="scoreJulie" class="font-serif text-5xl sm:text-6xl font-medium text-ink tabular-nums tracking-tight leading-none">0</span>
+              <span id="scoreJulieUnit" class="text-xs sm:text-sm font-medium text-muted">pts</span>
+            </div>
+            <!-- Match Progress Bar (visible in Match mode) -->
+            <div id="matchProgressWrapJulie" class="hidden mt-3">
+              <div class="h-1.5 w-full bg-paper rounded-full overflow-hidden border border-hairline/60">
+                <div id="matchProgressJulie" class="h-full bg-fr rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Secondary Stat Footer -->
+          <div class="pt-3 border-t border-hairline/70 flex items-center justify-between text-xs text-muted">
+            <span id="subStatLabelJulie">Partidas ganadas</span>
+            <span id="subStatValueJulie" class="font-semibold text-ink tabular-nums">0</span>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Tug-of-War Dominance Bar -->
+      <div class="bg-card rounded-2xl border border-hairline shadow-editorial px-4 py-3.5">
+        <div class="flex items-center justify-between text-xs font-medium mb-2">
+          <div class="flex items-center gap-1.5 text-es">
+            <span class="w-2 h-2 rounded-full bg-es"></span>
+            <span>España</span>
+            <span id="pctJorge" class="font-semibold tabular-nums">50%</span>
+          </div>
+          <span id="dominanceCenterLabel" class="text-[11px] text-muted uppercase tracking-wider">Dominio de victorias</span>
+          <div class="flex items-center gap-1.5 text-fr">
+            <span id="pctJulie" class="font-semibold tabular-nums">50%</span>
+            <span>Francia</span>
+            <span class="w-2 h-2 rounded-full bg-fr"></span>
+          </div>
+        </div>
+        <div class="h-2.5 w-full rounded-full bg-paper overflow-hidden flex border border-hairline/70">
+          <div id="barJorge" class="h-full bg-es transition-all duration-500 ease-out" style="width: 50%"></div>
+          <div class="w-0.5 bg-card z-10"></div>
+          <div id="barJulie" class="h-full bg-fr transition-all duration-500 ease-out" style="width: 50%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Record Game Panel -->
+    <section aria-label="Registrar partida" class="bg-card rounded-2xl border border-hairline shadow-editorial p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <!-- Clean Doubling Cube Icon -->
+          <div class="w-8 h-8 rounded-lg bg-paper border border-hairline flex items-center justify-center text-ink font-serif font-semibold text-sm shadow-sm">
+            64
+          </div>
+          <div>
+            <h3 class="font-serif text-xl font-medium text-ink leading-tight">Registrar partida</h3>
+            <p class="text-xs text-muted">Selecciona ganador, tipo de victoria y dado</p>
+          </div>
+        </div>
+        <span id="crawfordCubeHint" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+          Crawford: Dado bloqueado a 1
+        </span>
+      </div>
+
+      <form id="recordForm" class="flex flex-col gap-4">
+        <!-- 1. Winner Selector -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">Ganador</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-winner="jorge"
+              class="winner-btn py-3 px-4 rounded-xl border text-sm font-semibold flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+              <span>🇪🇸</span>
+              <span>Jorge</span>
+            </button>
+            <button type="button" data-winner="julie"
+              class="winner-btn py-3 px-4 rounded-xl border text-sm font-semibold flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+              <span>🇫🇷</span>
+              <span>Julie</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Victory Type Selector -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">Tipo de victoria</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-type="1"
+              class="type-btn py-2.5 px-2 rounded-xl border text-center transition-all active:scale-[0.98]">
+              <div class="text-sm font-semibold">Simple</div>
+              <div class="text-[11px] opacity-75">1×</div>
+            </button>
+            <button type="button" data-type="2"
+              class="type-btn py-2.5 px-2 rounded-xl border text-center transition-all active:scale-[0.98]">
+              <div class="text-sm font-semibold">Gammon</div>
+              <div class="text-[11px] opacity-75">2×</div>
+            </button>
+            <button type="button" data-type="3"
+              class="type-btn py-2.5 px-2 rounded-xl border text-center transition-all active:scale-[0.98]">
+              <div class="text-sm font-semibold">Backgammon</div>
+              <div class="text-[11px] opacity-75">3×</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Doubling Cube Selector -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-muted">Dado de doblaje</label>
+            <span class="text-xs text-muted tabular-nums">Multiplicador actual: <strong id="cubePreview" class="text-ink">×1</strong></span>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5 sm:gap-2">
+            <button type="button" data-cube="1" class="cube-btn py-2.5 rounded-xl border text-sm font-serif font-semibold tabular-nums transition-all active:scale-95">1</button>
+            <button type="button" data-cube="2" class="cube-btn py-2.5 rounded-xl border text-sm font-serif font-semibold tabular-nums transition-all active:scale-95">2</button>
+            <button type="button" data-cube="4" class="cube-btn py-2.5 rounded-xl border text-sm font-serif font-semibold tabular-nums transition-all active:scale-95">4</button>
+            <button type="button" data-cube="8" class="cube-btn py-2.5 rounded-xl border text-sm font-serif font-semibold tabular-nums transition-all active:scale-95">8</button>
+            <button type="button" data-cube="16" class="cube-btn py-2.5 rounded-xl border text-sm font-serif font-semibold tabular-nums transition-all active:scale-95">16</button>
+            <button type="button" data-cube="32" class="cube-btn py-2.5 rounded-xl border text-sm font-serif font-semibold tabular-nums transition-all active:scale-95">32</button>
+            <button type="button" data-cube="64" class="cube-btn py-2.5 rounded-xl border text-sm font-serif font-semibold tabular-nums transition-all active:scale-95">64</button>
+          </div>
+        </div>
+
+        <!-- 4. Optional Note -->
+        <div>
+          <input id="noteInput" type="text" maxlength="80" placeholder="Nota breve opcional (ej. Remontada épica, En el café…)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-paper/70 border border-hairline text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:bg-card focus:border-ink/30 transition-all" />
+        </div>
+
+        <!-- 5. Submit Button -->
+        <button id="btnSubmitGame" type="submit"
+          class="w-full py-3.5 px-5 rounded-xl text-white font-semibold text-sm sm:text-base shadow-sm transition-all active:scale-[0.99] flex items-center justify-center gap-2">
+          <span id="submitBtnText">Sumar +1 pt a Jorge</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Duel Statistics Section -->
+    <section aria-label="Estadísticas del duelo" class="bg-card rounded-2xl border border-hairline shadow-editorial p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif text-xl font-medium text-ink">Estadísticas del duelo</h3>
+        <span id="totalGamesBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-paper border border-hairline text-muted tabular-nums">
+          0 partidas
+        </span>
+      </div>
+
+      <div class="divide-y divide-hairline/70 text-sm">
+        <!-- Header Row -->
+        <div class="grid grid-cols-3 pb-2.5 text-xs font-semibold uppercase tracking-wider text-muted">
+          <div class="text-left text-es">🇪🇸 Jorge</div>
+          <div class="text-center">Métrica</div>
+          <div class="text-right text-fr">Julie 🇫🇷</div>
+        </div>
+
+        <!-- Matches Won -->
+        <div class="grid grid-cols-3 py-3 items-center">
+          <div id="statMatchesJorge" class="text-left font-serif text-lg font-medium text-ink tabular-nums">0</div>
+          <div class="text-center text-xs sm:text-sm text-muted">Matches ganados</div>
+          <div id="statMatchesJulie" class="text-right font-serif text-lg font-medium text-ink tabular-nums">0</div>
+        </div>
+
+        <!-- Gammons -->
+        <div class="grid grid-cols-3 py-3 items-center">
+          <div id="statGammonsJorge" class="text-left font-serif text-lg font-medium text-ink tabular-nums">0</div>
+          <div class="text-center text-xs sm:text-sm text-muted">Gammons (2×)</div>
+          <div id="statGammonsJulie" class="text-right font-serif text-lg font-medium text-ink tabular-nums">0</div>
+        </div>
+
+        <!-- Backgammons -->
+        <div class="grid grid-cols-3 py-3 items-center">
+          <div id="statBackgammonsJorge" class="text-left font-serif text-lg font-medium text-ink tabular-nums">0</div>
+          <div class="text-center text-xs sm:text-sm text-muted">Backgammons (3×)</div>
+          <div id="statBackgammonsJulie" class="text-right font-serif text-lg font-medium text-ink tabular-nums">0</div>
+        </div>
+
+        <!-- Highest Cube Win -->
+        <div class="grid grid-cols-3 py-3 items-center">
+          <div id="statMaxCubeJorge" class="text-left font-serif text-lg font-medium text-ink tabular-nums">—</div>
+          <div class="text-center text-xs sm:text-sm text-muted">Dado más alto</div>
+          <div id="statMaxCubeJulie" class="text-right font-serif text-lg font-medium text-ink tabular-nums">—</div>
+        </div>
+
+        <!-- Best Historical Streak -->
+        <div class="grid grid-cols-3 pt-3 items-center">
+          <div id="statBestStreakJorge" class="text-left font-serif text-lg font-medium text-ink tabular-nums">0</div>
+          <div class="text-center text-xs sm:text-sm text-muted">Mejor racha</div>
+          <div id="statBestStreakJulie" class="text-right font-serif text-lg font-medium text-ink tabular-nums">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Match History Section -->
+    <section aria-label="Historial de partidas" class="bg-card rounded-2xl border border-hairline shadow-editorial p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif text-xl font-medium text-ink">Historial de partidas</h3>
+        <span class="text-xs text-muted">Más recientes primero</span>
+      </div>
+
+      <div id="historyList" class="flex flex-col divide-y divide-hairline/70">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Subtle Footer -->
+    <footer class="text-center py-4 text-xs text-muted flex flex-col items-center gap-2">
+      <div class="w-12 h-px bg-hairline"></div>
+      <p>Guardado automáticamente en este dispositivo · España 🇪🇸 vs. Francia 🇫🇷</p>
+    </footer>
+
+  </div>
+
+  <!-- Settings & Export Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/40 backdrop-blur-[2px]">
+    <div class="bg-card w-full max-w-md rounded-2xl border border-hairline shadow-elevated p-5 sm:p-6 flex flex-col gap-5">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-2xl font-medium text-ink">Gestión de datos</h3>
+        <button id="btnCloseSettings" type="button" aria-label="Cerrar"
+          class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-paper transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Export Summary -->
+      <div class="p-4 rounded-xl bg-paper border border-hairline flex flex-col gap-2.5">
+        <div class="text-sm font-semibold text-ink">Compartir resumen del marcador</div>
+        <p class="text-xs text-muted">Copia un resumen formateado del duelo actual para enviarlo por mensaje.</p>
+        <button id="btnCopySummary" type="button"
+          class="mt-1 w-full py-2.5 px-4 rounded-xl bg-ink text-white text-sm font-medium hover:bg-ink/90 transition-all active:scale-[0.99] flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>Copiar resumen al portapapeles</span>
+        </button>
+      </div>
+
+      <!-- Reset All Data (Two-Step Confirmation inside Modal) -->
+      <div class="p-4 rounded-xl bg-es-soft/50 border border-es-border/70 flex flex-col gap-2.5">
+        <div class="text-sm font-semibold text-es-dark">Reiniciar todos los datos</div>
+        <p class="text-xs text-muted">Se borrará todo el historial de partidas, estadísticas y matches guardados.</p>
+        <div id="resetStep1">
+          <button id="btnAskResetAll" type="button"
+            class="mt-1 w-full py-2.5 px-4 rounded-xl bg-card border border-es-border text-es text-sm font-semibold hover:bg-es-soft transition-all">
+            Borrar todo el historial
+          </button>
+        </div>
+        <div id="resetStep2" class="hidden flex-col gap-2 mt-1">
+          <p class="text-xs font-semibold text-es">¿Seguro? Esta acción no se puede deshacer.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnCancelResetAll" type="button"
+              class="py-2 px-3 rounded-xl bg-card border border-hairline text-ink text-xs font-semibold hover:bg-paper">
+              Cancelar
+            </button>
+            <button id="btnConfirmResetAll" type="button"
+              class="py-2 px-3 rounded-xl bg-es text-white text-xs font-semibold hover:bg-es-dark">
+              Sí, borrar todo
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div id="toastInner" class="px-4 py-2.5 rounded-xl bg-ink text-white text-sm font-medium shadow-elevated flex items-center gap-2 whitespace-nowrap">
+      <span id="toastMessage">Guardado</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Backgammon Scorekeeper — Jorge (España) vs. Julie (Francia)
+     * Self-contained state management with localStorage persistence.
+     */
+    (function () {
+      const STORAGE_KEY = 'backgammon_jorge_julie_v1';
+
+      // Default application state
+      const defaultState = {
+        mode: 'global', // 'global' | 'match'
+        games: [], // { id, timestamp, winner: 'jorge'|'julie', type: 1|2|3, cube: 1..64, points, note }
+        matchesWon: { jorge: 0, julie: 0 },
+        match: {
+          target: 5,
+          jorgePts: 0,
+          juliePts: 0,
+          crawfordActive: false,
+          crawfordUsed: false,
+          winner: null
+        }
+      };
+
+      // Form selection state
+      const formState = {
+        winner: 'jorge',
+        type: 1,
+        cube: 1
+      };
+
+      let state = loadState();
+      let toastTimeout = null;
+
+      // DOM References
+      const els = {
+        tabGlobal: document.getElementById('tabGlobal'),
+        tabMatch: document.getElementById('tabMatch'),
+        tabMatchTargetBadge: document.getElementById('tabMatchTargetBadge'),
+        matchTargetControls: document.getElementById('matchTargetControls'),
+        matchTargetBtns: document.querySelectorAll('.match-target-btn'),
+        btnResetMatch: document.getElementById('btnResetMatch'),
+        matchStatusBanner: document.getElementById('matchStatusBanner'),
+
+        scoreJorge: document.getElementById('scoreJorge'),
+        scoreJulie: document.getElementById('scoreJulie'),
+        scoreJorgeUnit: document.getElementById('scoreJorgeUnit'),
+        scoreJulieUnit: document.getElementById('scoreJulieUnit'),
+        streakJorge: document.getElementById('streakJorge'),
+        streakJulie: document.getElementById('streakJulie'),
+        streakJorgeCount: document.getElementById('streakJorgeCount'),
+        streakJulieCount: document.getElementById('streakJulieCount'),
+        matchProgressWrapJorge: document.getElementById('matchProgressWrapJorge'),
+        matchProgressWrapJulie: document.getElementById('matchProgressWrapJulie'),
+        matchProgressJorge: document.getElementById('matchProgressJorge'),
+        matchProgressJulie: document.getElementById('matchProgressJulie'),
+        subStatLabelJorge: document.getElementById('subStatLabelJorge'),
+        subStatLabelJulie: document.getElementById('subStatLabelJulie'),
+        subStatValueJorge: document.getElementById('subStatValueJorge'),
+        subStatValueJulie: document.getElementById('subStatValueJulie'),
+
+        pctJorge: document.getElementById('pctJorge'),
+        pctJulie: document.getElementById('pctJulie'),
+        barJorge: document.getElementById('barJorge'),
+        barJulie: document.getElementById('barJulie'),
+
+        recordForm: document.getElementById('recordForm'),
+        winnerBtns: document.querySelectorAll('.winner-btn'),
+        typeBtns: document.querySelectorAll('.type-btn'),
+        cubeBtns: document.querySelectorAll('.cube-btn'),
+        cubePreview: document.getElementById('cubePreview'),
+        crawfordCubeHint: document.getElementById('crawfordCubeHint'),
+        noteInput: document.getElementById('noteInput'),
+        btnSubmitGame: document.getElementById('btnSubmitGame'),
+        submitBtnText: document.getElementById('submitBtnText'),
+
+        totalGamesBadge: document.getElementById('totalGamesBadge'),
+        statMatchesJorge: document.getElementById('statMatchesJorge'),
+        statMatchesJulie: document.getElementById('statMatchesJulie'),
+        statGammonsJorge: document.getElementById('statGammonsJorge'),
+        statGammonsJulie: document.getElementById('statGammonsJulie'),
+        statBackgammonsJorge: document.getElementById('statBackgammonsJorge'),
+        statBackgammonsJulie: document.getElementById('statBackgammonsJulie'),
+        statMaxCubeJorge: document.getElementById('statMaxCubeJorge'),
+        statMaxCubeJulie: document.getElementById('statMaxCubeJulie'),
+        statBestStreakJorge: document.getElementById('statBestStreakJorge'),
+        statBestStreakJulie: document.getElementById('statBestStreakJulie'),
+
+        historyList: document.getElementById('historyList'),
+
+        settingsModal: document.getElementById('settingsModal'),
+        btnOpenSettings: document.getElementById('btnOpenSettings'),
+        btnCloseSettings: document.getElementById('btnCloseSettings'),
+        btnCopySummary: document.getElementById('btnCopySummary'),
+        resetStep1: document.getElementById('resetStep1'),
+        resetStep2: document.getElementById('resetStep2'),
+        btnAskResetAll: document.getElementById('btnAskResetAll'),
+        btnCancelResetAll: document.getElementById('btnCancelResetAll'),
+        btnConfirmResetAll: document.getElementById('btnConfirmResetAll'),
+
+        toast: document.getElementById('toast'),
+        toastMessage: document.getElementById('toastMessage')
+      };
+
+      // --- Storage Helpers ---
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            ...structuredClone(defaultState),
+            ...parsed,
+            matchesWon: { ...defaultState.matchesWon, ...(parsed.matchesWon || {}) },
+            match: { ...defaultState.match, ...(parsed.match || {}) }
+          };
+        } catch (e) {
+          return structuredClone(defaultState);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.error('Error guardando en localStorage:', e);
+        }
+      }
+
+      // --- Analytics Calculations ---
+      function computeStats() {
+        const stats = {
+          jorge: { points: 0, wins: 0, gammons: 0, backgammons: 0, maxCube: 0, bestStreak: 0, currentStreak: 0 },
+          julie: { points: 0, wins: 0, gammons: 0, backgammons: 0, maxCube: 0, bestStreak: 0, currentStreak: 0 }
+        };
+
+        // Iterate chronologically (oldest to newest)
+        const chronological = [...state.games].reverse();
+        let runPlayer = null;
+        let runCount = 0;
+
+        for (const g of chronological) {
+          const p = stats[g.winner];
+          if (!p) continue;
+          p.points += g.points;
+          p.wins += 1;
+          if (g.type === 2) p.gammons += 1;
+          if (g.type === 3) p.backgammons += 1;
+          if (g.cube > p.maxCube) p.maxCube = g.cube;
+
+          if (g.winner === runPlayer) {
+            runCount += 1;
+          } else {
+            runPlayer = g.winner;
+            runCount = 1;
+          }
+          if (runCount > p.bestStreak) {
+            p.bestStreak = runCount;
+          }
+        }
+
+        if (runPlayer && runCount > 0) {
+          stats[runPlayer].currentStreak = runCount;
+        }
+
+        return stats;
+      }
+
+      // --- UI Rendering ---
+      function renderAll() {
+        const stats = computeStats();
+        renderTabs();
+        renderScoreboard(stats);
+        renderMatchBanner();
+        renderForm();
+        renderStats(stats);
+        renderHistory();
+      }
+
+      function renderTabs() {
+        const isGlobal = state.mode === 'global';
+        els.tabGlobal.className = isGlobal
+          ? 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold bg-card text-ink shadow-sm transition-all'
+          : 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium text-muted hover:text-ink transition-all';
+
+        els.tabMatch.className = !isGlobal
+          ? 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold bg-card text-ink shadow-sm transition-all flex items-center justify-center gap-1.5'
+          : 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium text-muted hover:text-ink transition-all flex items-center justify-center gap-1.5';
+
+        els.tabMatchTargetBadge.textContent = `a ${state.match.target} pts`;
+
+        if (isGlobal) {
+          els.matchTargetControls.classList.add('hidden');
+          els.matchTargetControls.classList.remove('flex');
+        } else {
+          els.matchTargetControls.classList.remove('hidden');
+          els.matchTargetControls.classList.add('flex');
+        }
+
+        els.matchTargetBtns.forEach(btn => {
+          const t = Number(btn.dataset.target);
+          if (t === state.match.target) {
+            btn.className = 'match-target-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-ink text-white transition-colors';
+          } else {
+            btn.className = 'match-target-btn px-2.5 py-1 text-xs font-semibold rounded-md text-muted hover:text-ink transition-colors';
+          }
+        });
+      }
+
+      function renderScoreboard(stats) {
+        const isMatch = state.mode === 'match';
+
+        // Primary scores
+        if (isMatch) {
+          els.scoreJorge.textContent = state.match.jorgePts;
+          els.scoreJulie.textContent = state.match.juliePts;
+          els.scoreJorgeUnit.textContent = `/ ${state.match.target}`;
+          els.scoreJulieUnit.textContent = `/ ${state.match.target}`;
+
+          els.matchProgressWrapJorge.classList.remove('hidden');
+          els.matchProgressWrapJulie.classList.remove('hidden');
+          const pJorge = Math.min(100, (state.match.jorgePts / state.match.target) * 100);
+          const pJulie = Math.min(100, (state.match.juliePts / state.match.target) * 100);
+          els.matchProgressJorge.style.width = `${pJorge}%`;
+          els.matchProgressJulie.style.width = `${pJulie}%`;
+
+          els.subStatLabelJorge.textContent = 'Matches ganados';
+          els.subStatLabelJulie.textContent = 'Matches ganados';
+          els.subStatValueJorge.textContent = state.matchesWon.jorge;
+          els.subStatValueJulie.textContent = state.matchesWon.julie;
+        } else {
+          els.scoreJorge.textContent = stats.jorge.points;
+          els.scoreJulie.textContent = stats.julie.points;
+          els.scoreJorgeUnit.textContent = 'pts';
+          els.scoreJulieUnit.textContent = 'pts';
+
+          els.matchProgressWrapJorge.classList.add('hidden');
+          els.matchProgressWrapJulie.classList.add('hidden');
+
+          els.subStatLabelJorge.textContent = 'Partidas ganadas';
+          els.subStatLabelJulie.textContent = 'Partidas ganadas';
+          els.subStatValueJorge.textContent = stats.jorge.wins;
+          els.subStatValueJulie.textContent = stats.julie.wins;
+        }
+
+        // Streaks (show if >= 2)
+        if (stats.jorge.currentStreak >= 2) {
+          els.streakJorge.classList.remove('hidden');
+          els.streakJorge.classList.add('inline-flex');
+          els.streakJorgeCount.textContent = `Racha de ${stats.jorge.currentStreak}`;
+        } else {
+          els.streakJorge.classList.add('hidden');
+          els.streakJorge.classList.remove('inline-flex');
+        }
+
+        if (stats.julie.currentStreak >= 2) {
+          els.streakJulie.classList.remove('hidden');
+          els.streakJulie.classList.add('inline-flex');
+          els.streakJulieCount.textContent = `Racha de ${stats.julie.currentStreak}`;
+        } else {
+          els.streakJulie.classList.add('hidden');
+          els.streakJulie.classList.remove('inline-flex');
+        }
+
+        // Tug-of-War Dominance Bar (based on total wins)
+        const totalWins = stats.jorge.wins + stats.julie.wins;
+        const pctJ = totalWins === 0 ? 50 : Math.round((stats.jorge.wins / totalWins) * 100);
+        const pctJu = totalWins === 0 ? 50 : 100 - pctJ;
+
+        els.pctJorge.textContent = `${pctJ}%`;
+        els.pctJulie.textContent = `${pctJu}%`;
+        els.barJorge.style.width = `${pctJ}%`;
+        els.barJulie.style.width = `${pctJu}%`;
+      }
+
+      function renderMatchBanner() {
+        if (state.mode !== 'match') {
+          els.matchStatusBanner.classList.add('hidden');
+          return;
+        }
+
+        if (state.match.winner) {
+          const isJorge = state.match.winner === 'jorge';
+          const name = isJorge ? 'Jorge 🇪🇸' : 'Julie 🇫🇷';
+          els.matchStatusBanner.className = isJorge
+            ? 'rounded-2xl px-4 py-3.5 border bg-es-soft border-es-border text-es-dark text-sm flex items-center justify-between gap-3'
+            : 'rounded-2xl px-4 py-3.5 border bg-fr-soft border-fr-border text-fr-dark text-sm flex items-center justify-between gap-3';
+
+          els.matchStatusBanner.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <span class="text-lg">🏆</span>
+              <div>
+                <div class="font-semibold">¡Match ganado por ${name}!</div>
+                <div class="text-xs opacity-80">Resultado final: ${state.match.jorgePts} – ${state.match.juliePts}</div>
+              </div>
+            </div>
+            <button id="btnBannerNewMatch" type="button" class="px-3.5 py-1.5 rounded-lg bg-card border border-hairline text-ink text-xs font-semibold shadow-sm hover:bg-paper transition-colors shrink-0">
+              Nuevo Match
+            </button>
+          `;
+          document.getElementById('btnBannerNewMatch').addEventListener('click', () => {
+            resetCurrentMatch(state.match.target);
+            showToast('Nuevo match iniciado');
+          });
+          return;
+        }
+
+        if (state.match.crawfordActive) {
+          els.matchStatusBanner.className = 'rounded-2xl px-4 py-3 border bg-amber-50/90 border-amber-200/90 text-amber-900 text-sm flex items-center justify-between gap-3';
+          els.matchStatusBanner.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <span class="text-base">⚖️</span>
+              <div>
+                <span class="font-semibold">Regla Crawford activa:</span>
+                <span class="opacity-90"> no se puede doblar el dado en esta partida.</span>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        els.matchStatusBanner.classList.add('hidden');
+      }
+
+      function renderForm() {
+        const isCrawfordLocked = state.mode === 'match' && state.match.crawfordActive && !state.match.winner;
+        if (isCrawfordLocked) {
+          formState.cube = 1;
+          els.crawfordCubeHint.classList.remove('hidden');
+        } else {
+          els.crawfordCubeHint.classList.add('hidden');
+        }
+
+        // Winner buttons
+        els.winnerBtns.forEach(btn => {
+          const w = btn.dataset.winner;
+          const active = formState.winner === w;
+          if (w === 'jorge') {
+            btn.className = active
+              ? 'winner-btn py-3 px-4 rounded-xl border-2 border-es bg-es-soft text-es-dark text-sm font-semibold flex items-center justify-center gap-2 transition-all'
+              : 'winner-btn py-3 px-4 rounded-xl border border-hairline bg-card text-muted hover:text-ink hover:border-ink/20 text-sm font-medium flex items-center justify-center gap-2 transition-all';
+          } else {
+            btn.className = active
+              ? 'winner-btn py-3 px-4 rounded-xl border-2 border-fr bg-fr-soft text-fr-dark text-sm font-semibold flex items-center justify-center gap-2 transition-all'
+              : 'winner-btn py-3 px-4 rounded-xl border border-hairline bg-card text-muted hover:text-ink hover:border-ink/20 text-sm font-medium flex items-center justify-center gap-2 transition-all';
+          }
+        });
+
+        // Victory type buttons
+        els.typeBtns.forEach(btn => {
+          const t = Number(btn.dataset.type);
+          const active = formState.type === t;
+          btn.className = active
+            ? 'type-btn py-2.5 px-2 rounded-xl border-2 border-ink bg-ink text-white text-center transition-all'
+            : 'type-btn py-2.5 px-2 rounded-xl border border-hairline bg-paper/50 text-ink hover:bg-paper text-center transition-all';
+        });
+
+        // Cube buttons
+        els.cubeBtns.forEach(btn => {
+          const c = Number(btn.dataset.cube);
+          const active = formState.cube === c;
+          const disabled = isCrawfordLocked && c !== 1;
+          btn.disabled = disabled;
+
+          if (disabled) {
+            btn.className = 'cube-btn py-2.5 rounded-xl border border-hairline/60 bg-paper/40 text-muted/40 text-sm font-serif font-semibold tabular-nums cursor-not-allowed';
+          } else if (active) {
+            btn.className = 'cube-btn py-2.5 rounded-xl border-2 border-ink bg-ink text-white text-sm font-serif font-semibold tabular-nums shadow-sm transition-all';
+          } else {
+            btn.className = 'cube-btn py-2.5 rounded-xl border border-hairline bg-card text-ink hover:border-ink/30 text-sm font-serif font-semibold tabular-nums transition-all';
+          }
+        });
+
+        els.cubePreview.textContent = `×${formState.cube}`;
+
+        // Submit Button dynamic text & color
+        const pts = formState.type * formState.cube;
+        const ptLabel = pts === 1 ? 'pt' : 'pts';
+        const winnerName = formState.winner === 'jorge' ? 'Jorge' : 'Julie';
+
+        if (state.mode === 'match' && state.match.winner) {
+          els.btnSubmitGame.disabled = true;
+          els.btnSubmitGame.className = 'w-full py-3.5 px-5 rounded-xl bg-hairline text-muted font-semibold text-sm sm:text-base cursor-not-allowed flex items-center justify-center gap-2';
+          els.submitBtnText.textContent = 'Match finalizado — Inicia un nuevo match arriba';
+        } else {
+          els.btnSubmitGame.disabled = false;
+          const bgClass = formState.winner === 'jorge'
+            ? 'bg-es hover:bg-es-dark'
+            : 'bg-fr hover:bg-fr-dark';
+          els.btnSubmitGame.className = `w-full py-3.5 px-5 rounded-xl text-white font-semibold text-sm sm:text-base shadow-sm transition-all active:scale-[0.99] flex items-center justify-center gap-2 ${bgClass}`;
+          els.submitBtnText.textContent = `Sumar +${pts} ${ptLabel} a ${winnerName}`;
+        }
+      }
+
+      function renderStats(stats) {
+        const total = state.games.length;
+        els.totalGamesBadge.textContent = total === 1 ? '1 partida' : `${total} partidas`;
+
+        els.statMatchesJorge.textContent = state.matchesWon.jorge;
+        els.statMatchesJulie.textContent = state.matchesWon.julie;
+
+        els.statGammonsJorge.textContent = stats.jorge.gammons;
+        els.statGammonsJulie.textContent = stats.julie.gammons;
+
+        els.statBackgammonsJorge.textContent = stats.jorge.backgammons;
+        els.statBackgammonsJulie.textContent = stats.julie.backgammons;
+
+        els.statMaxCubeJorge.textContent = stats.jorge.maxCube > 0 ? `×${stats.jorge.maxCube}` : '—';
+        els.statMaxCubeJulie.textContent = stats.julie.maxCube > 0 ? `×${stats.julie.maxCube}` : '—';
+
+        els.statBestStreakJorge.textContent = stats.jorge.bestStreak;
+        els.statBestStreakJulie.textContent = stats.julie.bestStreak;
+      }
+
+      function renderHistory() {
+        if (state.games.length === 0) {
+          els.historyList.innerHTML = `
+            <div class="py-10 text-center flex flex-col items-center gap-2">
+              <div class="w-10 h-10 rounded-full bg-paper border border-hairline flex items-center justify-center text-muted text-lg">🎲</div>
+              <p class="text-sm font-medium text-ink">Aún no hay partidas registradas</p>
+              <p class="text-xs text-muted max-w-xs">Anota la primera victoria arriba para comenzar el historial entre España y Francia.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const typeLabels = { 1: 'Simple', 2: 'Gammon', 3: 'Backgammon' };
+
+        els.historyList.innerHTML = state.games.map(g => {
+          const isJorge = g.winner === 'jorge';
+          const flag = isJorge ? '🇪🇸' : '🇫🇷';
+          const name = isJorge ? 'Jorge' : 'Julie';
+          const badgeColor = isJorge
+            ? 'bg-es-soft text-es border-es-border'
+            : 'bg-fr-soft text-fr border-fr-border';
+          const ptsColor = isJorge ? 'text-es' : 'text-fr';
+          const dateStr = formatDate(g.timestamp);
+          const noteHtml = g.note
+            ? `<p class="text-xs text-muted italic mt-1 truncate">“${escapeHtml(g.note)}”</p>`
+            : '';
+
+          return `
+            <div class="py-3.5 flex items-center justify-between gap-3 group">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
+                  <span class="text-base leading-none">${flag}</span>
+                  <span class="font-semibold text-sm text-ink">${name}</span>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-full border ${badgeColor}">
+                    ${typeLabels[g.type] || 'Simple'}
+                  </span>
+                  <span class="text-[11px] font-serif font-semibold px-1.5 py-0.5 rounded bg-paper border border-hairline text-muted tabular-nums">
+                    Dado ×${g.cube}
+                  </span>
+                </div>
+                ${noteHtml}
+                <div class="text-[11px] text-muted/80 mt-1">${dateStr}</div>
+              </div>
+
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span class="font-serif text-xl font-medium tabular-nums ${ptsColor}">+${g.points}</span>
+                <button type="button" data-delete-id="${g.id}" title="Eliminar partida" aria-label="Eliminar partida"
+                  class="delete-game-btn p-1.5 rounded-lg text-muted/50 hover:text-es hover:bg-es-soft transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Attach delete listeners
+        els.historyList.querySelectorAll('.delete-game-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.deleteId;
+            deleteGame(id);
+          });
+        });
+      }
+
+      // --- Core Actions ---
+      function recordGame(e) {
+        e.preventDefault();
+        if (state.mode === 'match' && state.match.winner) return;
+
+        const winner = formState.winner;
+        const type = formState.type;
+        const cube = formState.cube;
+        const points = type * cube;
+        const note = els.noteInput.value.trim();
+
+        const newGame = {
+          id: 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          timestamp: Date.now(),
+          winner,
+          type,
+          cube,
+          points,
+          note
+        };
+
+        state.games.unshift(newGame);
+
+        // Update Match state if in Match mode
+        let matchJustWon = false;
+        if (state.mode === 'match' && !state.match.winner) {
+          // If this game was the Crawford game, mark Crawford as used
+          if (state.match.crawfordActive) {
+            state.match.crawfordActive = false;
+            state.match.crawfordUsed = true;
+          }
+
+          if (winner === 'jorge') {
+            state.match.jorgePts += points;
+          } else {
+            state.match.juliePts += points;
+          }
+
+          // Check Match Winner
+          if (state.match.jorgePts >= state.match.target) {
+            state.match.winner = 'jorge';
+            state.matchesWon.jorge += 1;
+            matchJustWon = true;
+          } else if (state.match.juliePts >= state.match.target) {
+            state.match.winner = 'julie';
+            state.matchesWon.julie += 1;
+            matchJustWon = true;
+          } else if (!state.match.crawfordUsed) {
+            // Check Crawford Rule: one player is exactly 1 point away from winning
+            const jAway = state.match.target - state.match.jorgePts;
+            const juAway = state.match.target - state.match.juliePts;
+            if (jAway === 1 || juAway === 1) {
+              state.match.crawfordActive = true;
+            }
+          }
+        }
+
+        // Reset note & cube to 1 for next game convenience
+        els.noteInput.value = '';
+        formState.type = 1;
+        formState.cube = 1;
+
+        saveState();
+        renderAll();
+
+        // Subtle visual feedback
+        triggerScoreAnimation(winner, matchJustWon);
+        const winnerName = winner === 'jorge' ? 'Jorge 🇪🇸' : 'Julie 🇫🇷';
+        if (matchJustWon) {
+          showToast(`🏆 ¡${winnerName} gana el Match!`);
+        } else {
+          showToast(`+${points} ${points === 1 ? 'pt' : 'pts'} para ${winnerName}`);
+        }
+      }
+
+      function deleteGame(id) {
+        const idx = state.games.findIndex(g => g.id === id);
+        if (idx === -1) return;
+        state.games.splice(idx, 1);
+        saveState();
+        renderAll();
+        showToast('Partida eliminada del historial');
+      }
+
+      function resetCurrentMatch(newTarget) {
+        state.match = {
+          target: newTarget,
+          jorgePts: 0,
+          juliePts: 0,
+          crawfordActive: false,
+          crawfordUsed: false,
+          winner: null
+        };
+        saveState();
+        renderAll();
+      }
+
+      // --- Subtle Celebration Animation ---
+      function triggerScoreAnimation(winner, isBig) {
+        const scoreEl = winner === 'jorge' ? els.scoreJorge : els.scoreJulie;
+        scoreEl.classList.remove('animate-score-pop');
+        void scoreEl.offsetWidth; // trigger reflow
+        scoreEl.classList.add('animate-score-pop');
+
+        // Spawn refined geometric particles near the winner's card
+        const cardEl = winner === 'jorge' ? document.getElementById('cardJorge') : document.getElementById('cardJulie');
+        const rect = cardEl.getBoundingClientRect();
+        const colors = winner === 'jorge'
+          ? ['#B83227', '#C8963E', '#E2B86B']
+          : ['#1D3B72', '#5A76A8', '#90A8D0'];
+
+        const count = isBig ? 18 : 8;
+        for (let i = 0; i < count; i++) {
+          const dot = document.createElement('div');
+          dot.className = 'particle';
+          const size = isBig ? (6 + Math.random() * 6) : (5 + Math.random() * 4);
+          dot.style.width = `${size}px`;
+          dot.style.height = `${size}px`;
+          dot.style.backgroundColor = colors[i % colors.length];
+          dot.style.borderRadius = i % 2 === 0 ? '9999px' : '2px';
+          dot.style.left = `${rect.left + 20 + Math.random() * (rect.width - 40)}px`;
+          dot.style.top = `${rect.top + 30 + Math.random() * 40}px`;
+          dot.style.animationDelay = `${Math.random() * 140}ms`;
+          document.body.appendChild(dot);
+          setTimeout(() => dot.remove(), 1100);
+        }
+      }
+
+      // --- Export Summary to Clipboard ---
+      function copySummaryToClipboard() {
+        const stats = computeStats();
+        const total = state.games.length;
+        const summary = [
+          `🎲 BACKGAMMON · JORGE 🇪🇸 vs. JULIE 🇫🇷`,
+          `────────────────────────`,
+          `Puntos totales: Jorge ${stats.jorge.points} – ${stats.julie.points} Julie`,
+          `Partidas ganadas: Jorge ${stats.jorge.wins} – ${stats.julie.wins} Julie (${total} total)`,
+          `Matches ganados: Jorge ${state.matchesWon.jorge} – ${state.matchesWon.julie} Julie`,
+          `Gammons: Jorge ${stats.jorge.gammons} – ${stats.julie.gammons} Julie`,
+          `Backgammons: Jorge ${stats.jorge.backgammons} – ${stats.julie.backgammons} Julie`,
+          `Mejor racha: Jorge ${stats.jorge.bestStreak} – ${stats.julie.bestStreak} Julie`
+        ].join('\n');
+
+        const textarea = document.createElement('textarea');
+        textarea.value = summary;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Resumen copiado al portapapeles');
+          closeSettingsModal();
+        } catch (err) {
+          showToast('No se pudo copiar el texto');
+        }
+        document.body.removeChild(textarea);
+      }
+
+      // --- Utilities ---
+      function formatDate(ts) {
+        try {
+          return new Intl.DateTimeFormat('es-ES', {
+            day: 'numeric',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit'
+          }).format(new Date(ts));
+        } catch {
+          return '';
+        }
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        els.toastMessage.textContent = msg;
+        els.toast.classList.remove('opacity-0', 'translate-y-3');
+        els.toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          els.toast.classList.add('opacity-0', 'translate-y-3');
+          els.toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2600);
+      }
+
+      function openSettingsModal() {
+        els.resetStep1.classList.remove('hidden');
+        els.resetStep2.classList.add('hidden');
+        els.resetStep2.classList.remove('flex');
+        els.settingsModal.classList.remove('hidden');
+        els.settingsModal.classList.add('flex');
+      }
+
+      function closeSettingsModal() {
+        els.settingsModal.classList.add('hidden');
+        els.settingsModal.classList.remove('flex');
+      }
+
+      // --- Event Listeners ---
+      els.tabGlobal.addEventListener('click', () => {
+        state.mode = 'global';
+        saveState();
+        renderAll();
+      });
+
+      els.tabMatch.addEventListener('click', () => {
+        state.mode = 'match';
+        saveState();
+        renderAll();
+      });
+
+      els.matchTargetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = Number(btn.dataset.target);
+          if (t !== state.match.target) {
+            resetCurrentMatch(t);
+            showToast(`Match configurado a ${t} puntos`);
+          }
+        });
+      });
+
+      els.btnResetMatch.addEventListener('click', () => {
+        resetCurrentMatch(state.match.target);
+        showToast('Match reiniciado');
+      });
+
+      els.winnerBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          formState.winner = btn.dataset.winner;
+          renderForm();
+        });
+      });
+
+      els.typeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          formState.type = Number(btn.dataset.type);
+          renderForm();
+        });
+      });
+
+      els.cubeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.disabled) return;
+          formState.cube = Number(btn.dataset.cube);
+          renderForm();
+        });
+      });
+
+      els.recordForm.addEventListener('submit', recordGame);
+
+      // Modal Events
+      els.btnOpenSettings.addEventListener('click', openSettingsModal);
+      els.btnCloseSettings.addEventListener('click', closeSettingsModal);
+      els.settingsModal.addEventListener('click', (e) => {
+        if (e.target === els.settingsModal) closeSettingsModal();
+      });
+
+      els.btnCopySummary.addEventListener('click', copySummaryToClipboard);
+
+      els.btnAskResetAll.addEventListener('click', () => {
+        els.resetStep1.classList.add('hidden');
+        els.resetStep2.classList.remove('hidden');
+        els.resetStep2.classList.add('flex');
+      });
+
+      els.btnCancelResetAll.addEventListener('click', () => {
+        els.resetStep2.classList.add('hidden');
+        els.resetStep2.classList.remove('flex');
+        els.resetStep1.classList.remove('hidden');
+      });
+
+      els.btnConfirmResetAll.addEventListener('click', () => {
+        state = structuredClone(defaultState);
+        saveState();
+        renderAll();
+        closeSettingsModal();
+        showToast('Todos los datos han sido reiniciados');
+      });
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
